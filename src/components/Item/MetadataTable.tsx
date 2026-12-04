@@ -177,8 +177,10 @@ export function MetadataValue({ data, dateLabel, searchQuery }: MetadataValuePro
           })}
           style={
             dateColor && {
-              '--date-color': dateColor.color,
-              '--date-background-color': dateColor.backgroundColor,
+              ...(dateColor.color && { '--date-color': dateColor.color }),
+              ...(dateColor.backgroundColor && {
+                '--date-background-color': dateColor.backgroundColor,
+              }),
             }
           }
         >

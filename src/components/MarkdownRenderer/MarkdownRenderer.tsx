@@ -29,10 +29,10 @@ function colorizeTags(wrapperEl: HTMLElement, getTagColor: (tag: string) => TagC
   tagEls.forEach((a) => {
     const color = getTagColor(a.getAttr('href'));
     if (!color) return;
-    a.setCssProps({
-      '--tag-color': color.color,
-      '--tag-background': color.backgroundColor,
-    });
+    const props = {} as Record<'--tag-color' | '--tag-background', string>;
+    if (color.color) props['--tag-color'] = color.color;
+    if (color.backgroundColor) props['--tag-background'] = color.backgroundColor;
+    a.setCssProps(props);
   });
 }
 
@@ -47,11 +47,10 @@ function colorizeDates(wrapperEl: HTMLElement, getDateColor: (date: moment.Momen
     if (!parsed.isValid()) return;
     const color = getDateColor(parsed);
     el.toggleClass('has-background', !!color?.backgroundColor);
-    if (!color) return;
-    el.setCssProps({
-      '--date-color': color.color,
-      '--date-background-color': color.backgroundColor,
-    });
+    const props = {} as Record<'--date-color' | '--date-background-color', string>;
+    if (color?.color) props['--date-color'] = color.color;
+    if (color?.backgroundColor) props['--date-background-color'] = color.backgroundColor;
+    el.setCssProps(props);
   });
 }
 

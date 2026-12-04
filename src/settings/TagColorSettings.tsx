@@ -11,6 +11,8 @@ import {
 import { RgbaStringColorPicker } from 'react-colorful';
 import useOnclickOutside from 'react-cool-onclickoutside';
 
+import { normalizeColorValue, sanitizeColorConfig } from 'src/helpers/colors';
+
 import { Icon } from '../components/Icon/Icon';
 import { c, generateInstanceId } from '../components/helpers';
 import { TagColor, TagColorSetting, TagColorSettingTemplate } from '../components/types';
@@ -25,16 +27,15 @@ interface ItemProps {
 }
 
 export function colorToRgbaString(color: string) {
-  const parsed = colord(color);
+  const rgba = normalizeColorValue(color);
 
-  if (!parsed.isValid()) {
+  if (!rgba) {
     return null;
   }
 
-  const rgba = parsed.toRgb();
   return {
-    rgba: `rgba(${rgba.r}, ${rgba.g}, ${rgba.b}, ${rgba.a})`,
-    hexa: parsed.toHex(),
+    rgba,
+    hexa: colord(color).toHex(),
   };
 }
 
@@ -94,6 +95,7 @@ export function ColorPickerInput({ color, setColor, defaultColor }: ColorPickerI
 }
 
 function Item({ tagColorKey, deleteKey, updateKey, defaultColors }: ItemProps) {
+  const displayTagColorKey = sanitizeColorConfig(tagColorKey);
   return (
     <div className={c('setting-item-wrapper')}>
       <div className={c('setting-item')}>
@@ -143,8 +145,10 @@ function Item({ tagColorKey, deleteKey, updateKey, defaultColors }: ItemProps) {
                 <a
                   className={`tag ${c('item-tag')}`}
                   style={{
-                    '--tag-color': tagColorKey.color,
-                    '--tag-background': tagColorKey.backgroundColor,
+                    ...(displayTagColorKey.color && { '--tag-color': displayTagColorKey.color }),
+                    ...(displayTagColorKey.backgroundColor && {
+                      '--tag-background': displayTagColorKey.backgroundColor,
+                    }),
                   }}
                 >
                   {tagColorKey.tagKey || '#tag'}

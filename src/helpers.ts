@@ -1,6 +1,7 @@
 import { App, TFile } from 'obsidian';
 import { getDailyNoteSettings, getDateFromFile } from 'obsidian-daily-notes-interface';
 
+import { buildDailyNoteMarkdownLink } from './helpers/dailyNoteLink';
 import { frontmatterKey } from './parsers/common';
 
 export function gotoNextDailyNote(app: App, file: TFile) {
@@ -32,9 +33,7 @@ export function buildLinkToDailyNote(app: App, dateStr: string) {
   const shouldUseMarkdownLinks = !!(app.vault as any).getConfig('useMarkdownLinks');
 
   if (shouldUseMarkdownLinks) {
-    return `[${dateStr}](${
-      dailyNoteSettings.folder ? `${encodeURIComponent(dailyNoteSettings.folder)}/` : ''
-    }${encodeURIComponent(dateStr)}.md)`;
+    return buildDailyNoteMarkdownLink(dateStr, dailyNoteSettings.folder);
   }
 
   return `[[${dateStr}]]`;

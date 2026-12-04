@@ -1,5 +1,7 @@
+export const dailyNoteSettingsState = { folder: '', format: 'YYYY-MM-DD' };
+
 export function getDailyNoteSettings() {
-  return { folder: '', format: 'YYYY-MM-DD' };
+  return dailyNoteSettingsState;
 }
 
 export function getDateFromFile() {
