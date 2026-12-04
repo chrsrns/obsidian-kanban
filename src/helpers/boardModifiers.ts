@@ -14,8 +14,8 @@ import {
   updateParentEntity,
 } from 'src/dnd/util/data';
 
-import { generateInstanceId } from '../components/helpers';
 import { Board, DataTypes, Item, Lane } from '../components/types';
+import { cloneEntityWithFreshIdentity, collectBoardEntityIds } from './entityIdentity';
 
 export interface BoardModifiers {
   appendItems: (path: Path, items: Item[]) => void;
@@ -253,11 +253,10 @@ export function getBoardModifiers(view: KanbanView, stateManager: StateManager):
     duplicateEntity: (path: Path) => {
       stateManager.setState((boardData) => {
         const entity = getEntityFromPath(boardData, path);
-        const entityWithNewID = update(entity, {
-          id: {
-            $set: generateInstanceId(),
-          },
-        });
+        const entityWithNewID = cloneEntityWithFreshIdentity(
+          entity,
+          collectBoardEntityIds(boardData)
+        );
 
         if (entity.type === DataTypes.Lane) {
           const collapseState = view.getViewState('list-collapse');

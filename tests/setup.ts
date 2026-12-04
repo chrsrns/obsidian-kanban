@@ -15,7 +15,12 @@ class IntersectionObserverMock {
   }
 }
 
-function createChild(parent: HTMLElement, tag: string, options?: any, callback?: (el: any) => void) {
+function createChild(
+  parent: HTMLElement,
+  tag: string,
+  options?: any,
+  callback?: (el: any) => void
+) {
   const el = parent.ownerDocument.createElement(tag);
   if (typeof options === 'string') {
     el.className = options;
@@ -32,6 +37,15 @@ function createChild(parent: HTMLElement, tag: string, options?: any, callback?:
   parent.appendChild(el);
   callback?.(el);
   return el;
+}
+
+if (!(Array.prototype as any).last) {
+  Object.defineProperty(Array.prototype, 'last', {
+    configurable: true,
+    value(this: unknown[]) {
+      return this[this.length - 1];
+    },
+  });
 }
 
 const proto = HTMLElement.prototype as any;
@@ -69,7 +83,11 @@ proto.createDiv = function createDiv(options?: any, callback?: (el: HTMLDivEleme
 proto.createSpan = function createSpan(options?: any, callback?: (el: HTMLSpanElement) => void) {
   return createChild(this, 'span', options, callback);
 };
-proto.createEl = function createEl(tag: string, options?: any, callback?: (el: HTMLElement) => void) {
+proto.createEl = function createEl(
+  tag: string,
+  options?: any,
+  callback?: (el: HTMLElement) => void
+) {
   return createChild(this, tag, options, callback);
 };
 proto.on = function on(
@@ -109,7 +127,10 @@ Object.defineProperty(window, 'IntersectionObserver', {
   configurable: true,
   value: IntersectionObserverMock,
 });
-Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: ResizeObserverMock });
+Object.defineProperty(globalThis, 'ResizeObserver', {
+  configurable: true,
+  value: ResizeObserverMock,
+});
 Object.defineProperty(globalThis, 'IntersectionObserver', {
   configurable: true,
   value: IntersectionObserverMock,
