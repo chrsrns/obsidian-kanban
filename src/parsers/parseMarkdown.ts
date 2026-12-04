@@ -4,6 +4,7 @@ import { frontmatter } from 'micromark-extension-frontmatter';
 import { parseYaml } from 'obsidian';
 import { KanbanSettings, settingKeyLookup } from 'src/Settings';
 import { StateManager } from 'src/StateManager';
+import { normalizeMarkdownLinkTarget } from 'src/helpers/markdownLinkTarget';
 import { getNormalizedPath } from 'src/helpers/renderMarkdown';
 
 import { frontmatterKey, getLinkedPageMetadata } from './common';
@@ -103,8 +104,11 @@ function getMdastExtensions(stateManager: StateManager) {
       node.fileAccessor = {
         target: normalizedPath.root,
         isEmbed: true,
-        stats: file?.stat,
       } as FileAccessor;
+
+      if (file) {
+        node.fileAccessor.stats = file.stat;
+      }
     }),
     genericWrappedFromMarkdown('wikilink', (text, node) => {
       if (!text) return;
@@ -129,25 +133,27 @@ function getMdastExtensions(stateManager: StateManager) {
       }
     }),
     internalMarkdownLinks((node, isEmbed) => {
-      if (!node.url || /:\/\//.test(node.url) || !/.md$/.test(node.url)) {
-        return;
-      }
+      const target = normalizeMarkdownLinkTarget(node.url);
+      if (!target) return;
 
       const file = stateManager.app.metadataCache.getFirstLinkpathDest(
-        decodeURIComponent(node.url),
+        target,
         stateManager.file.path
       );
 
       if (isEmbed) {
         node.type = 'embedLink';
         node.fileAccessor = {
-          target: decodeURIComponent(node.url),
+          target,
           isEmbed: true,
-          stats: file.stat,
         } as FileAccessor;
+
+        if (file) {
+          node.fileAccessor.stats = file.stat;
+        }
       } else {
         node.fileAccessor = {
-          target: decodeURIComponent(node.url),
+          target,
           isEmbed: false,
         } as FileAccessor;
 
