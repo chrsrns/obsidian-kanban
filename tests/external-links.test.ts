@@ -102,15 +102,29 @@ describe('external-link activation validation', () => {
     const { contentEl } = createView();
     const link = appendExternalLink(contentEl, href);
 
-    activate(link, 'click');
-    activate(link, 'auxclick', 1);
+    const clickEvent = activate(link, 'click');
+    const auxEvent = activate(link, 'auxclick', 1);
 
+    expect(clickEvent.defaultPrevented).toBe(true);
+    expect(auxEvent.defaultPrevented).toBe(true);
     expect(window.open).not.toHaveBeenCalled();
   });
 
   it('does not open empty activation candidates on click or auxclick', () => {
     const { contentEl } = createView();
     const link = appendExternalLink(contentEl, '');
+
+    const clickEvent = activate(link, 'click');
+    const auxEvent = activate(link, 'auxclick', 1);
+
+    expect(clickEvent.defaultPrevented).toBe(true);
+    expect(auxEvent.defaultPrevented).toBe(true);
+    expect(window.open).not.toHaveBeenCalled();
+  });
+
+  it('prevents absent activation candidates without opening them', () => {
+    const { contentEl } = createView();
+    const link = appendExternalLink(contentEl);
 
     const clickEvent = activate(link, 'click');
     const auxEvent = activate(link, 'auxclick', 1);
