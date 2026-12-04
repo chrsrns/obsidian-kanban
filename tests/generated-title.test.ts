@@ -41,6 +41,24 @@ describe('preprocessTitle generated HTML', () => {
     expect(output).not.toContain('has-background');
   });
 
+  it('omits style-injection payloads rejected by the color oracle', () => {
+    const today = moment().format('YYYY-MM-DD');
+    const output = preprocess(`card @{${today}}`, {
+      'date-colors': [
+        {
+          isToday: true,
+          color: 'rgb(1,2,3);position:fixed',
+          backgroundColor: 'red;z-index:9999',
+        },
+      ],
+    });
+
+    expect(output).not.toContain('position:fixed');
+    expect(output).not.toContain('z-index');
+    expect(output).not.toContain('--date-color');
+    expect(output).not.toContain('--date-background-color');
+  });
+
   it('serializes valid colors deterministically', () => {
     const today = moment().format('YYYY-MM-DD');
     const output = preprocess(`card @{${today}}`, {

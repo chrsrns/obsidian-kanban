@@ -105,6 +105,16 @@ describe('external-link activation validation', () => {
     expect(window.open).not.toHaveBeenCalled();
   });
 
+  it('does not open empty activation candidates on click or auxclick', () => {
+    const { contentEl } = createView();
+    const link = appendExternalLink(contentEl, '');
+
+    activate(link, 'click');
+    activate(link, 'auxclick', 1);
+
+    expect(window.open).not.toHaveBeenCalled();
+  });
+
   it('uses data-href before href as activation candidate', () => {
     const { contentEl } = createView();
     const link = appendExternalLink(contentEl, 'https://safe.example', 'javascript:alert(1)');

@@ -5,6 +5,12 @@ import { buildDailyNoteMarkdownLink } from 'src/helpers/dailyNoteLink';
 import { dailyNoteSettingsState } from './mocks/dailyNotes';
 
 describe('daily-note markdown link generation', () => {
+  it('keeps wikilink generation unchanged when markdown links are disabled', () => {
+    expect(buildLinkToDailyNote({ vault: { getConfig: () => false } } as any, '2024-01-01')).toBe(
+      '[[2024-01-01]]'
+    );
+  });
+
   it('is used by buildLinkToDailyNote when markdown links are enabled', () => {
     const originalFolder = dailyNoteSettingsState.folder;
     dailyNoteSettingsState.folder = '100%/#notes?';
