@@ -16,6 +16,7 @@ interface LaneFormProps {
 
 export function LaneForm({ onNewLane, closeLaneForm }: LaneFormProps) {
   const [shouldMarkAsComplete, setShouldMarkAsComplete] = useState(false);
+  const shouldMarkAsCompleteRef = useRef(shouldMarkAsComplete);
   const editorRef = useRef<EditorView>();
   const inputRef = useRef<HTMLTextAreaElement>();
   const clickOutsideRef = useOnclickOutside(() => closeLaneForm(), {
@@ -28,6 +29,10 @@ export function LaneForm({ onNewLane, closeLaneForm }: LaneFormProps) {
     inputRef.current?.focus();
   }, []);
 
+  useLayoutEffect(() => {
+    shouldMarkAsCompleteRef.current = shouldMarkAsComplete;
+  }, [shouldMarkAsComplete]);
+
   const createLane = useCallback(
     (cm: EditorView, title: string) => {
       boardModifiers.addLane({
@@ -36,7 +41,7 @@ export function LaneForm({ onNewLane, closeLaneForm }: LaneFormProps) {
         children: [],
         data: {
           ...parseLaneTitle(title),
-          shouldMarkItemsComplete: shouldMarkAsComplete,
+          shouldMarkItemsComplete: shouldMarkAsCompleteRef.current,
         },
       });
 
