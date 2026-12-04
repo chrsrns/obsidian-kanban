@@ -14,6 +14,8 @@ export function normalizeMarkdownLinkTarget(url: string): string | undefined {
     if (!(e instanceof URIError)) throw e;
   }
 
+  if (root.startsWith('//') || schemeRegEx.test(root)) return undefined;
+
   root = root.replace(noBreakSpace, ' ').normalize('NFC');
 
   if (!root.endsWith('.md')) return undefined;

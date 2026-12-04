@@ -102,10 +102,10 @@ export function bindMarkdownEvents(view: KanbanView) {
   contentEl.on('click', 'a.external-link', (evt: MouseEvent, targetEl: HTMLElement) => {
     if (evt.button !== 0) return;
 
+    evt.preventDefault();
     const link = parseLink(targetEl);
     if (!link) return;
 
-    evt.preventDefault();
     if (!isAllowedExternalLinkCandidate(link.href)) return;
 
     const paneType = Keymap.isModEvent(evt);
@@ -115,10 +115,10 @@ export function bindMarkdownEvents(view: KanbanView) {
   contentEl.on('auxclick', 'a.external-link', (evt: MouseEvent, targetEl: HTMLElement) => {
     if (evt.button !== 1) return;
 
+    evt.preventDefault();
     const link = parseLink(targetEl);
     if (!link) return;
 
-    evt.preventDefault();
     if (!isAllowedExternalLinkCandidate(link.href)) return;
 
     const paneType = Keymap.isModEvent(evt);

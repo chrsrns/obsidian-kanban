@@ -65,6 +65,8 @@ describe('internal markdown links', () => {
   it.each([
     '[label](https://example.com/note.md) after',
     '[label](//example.com/note.md) after',
+    '[label](%68ttp%3A%2F%2Fexample.com%2Fnote.md) after',
+    '[label](%2F%2Fexample.com%2Fnote.md) after',
     '[label](note.txt) after',
     '[label]() after',
   ])('does not add internal metadata for excluded destination %s', (markdown) => {

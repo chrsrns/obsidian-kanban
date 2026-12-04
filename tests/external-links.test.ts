@@ -112,9 +112,11 @@ describe('external-link activation validation', () => {
     const { contentEl } = createView();
     const link = appendExternalLink(contentEl, '');
 
-    activate(link, 'click');
-    activate(link, 'auxclick', 1);
+    const clickEvent = activate(link, 'click');
+    const auxEvent = activate(link, 'auxclick', 1);
 
+    expect(clickEvent.defaultPrevented).toBe(true);
+    expect(auxEvent.defaultPrevented).toBe(true);
     expect(window.open).not.toHaveBeenCalled();
   });
 
