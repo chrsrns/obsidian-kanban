@@ -18,6 +18,20 @@ import { colorToRgbaString, renderTagSettings } from 'src/settings/TagColorSetti
 import { parseFragment } from 'src/parsers/parseMarkdown';
 
 describe('test harness', () => {
+
+  it('provides bare Obsidian DOM factory globals used by regression modules', () => {
+    const div = (globalThis as any).createDiv('x-class');
+    const span = (globalThis as any).createSpan({ cls: 'y-class' });
+    const anchor = (globalThis as any).createEl('a', { cls: 'z-class' });
+
+    expect(div).toBeInstanceOf(HTMLDivElement);
+    expect(div.className).toBe('x-class');
+    expect(span).toBeInstanceOf(HTMLSpanElement);
+    expect(span.className).toBe('y-class');
+    expect(anchor).toBeInstanceOf(HTMLAnchorElement);
+    expect(anchor.className).toBe('z-class');
+  });
+
   it('loads regression-target modules', () => {
     expect(typeof parseFragment).toBe('function');
     expect(typeof preprocessTitle).toBe('function');

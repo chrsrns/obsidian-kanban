@@ -15,13 +15,7 @@ class IntersectionObserverMock {
   }
 }
 
-function createChild(
-  parent: HTMLElement,
-  tag: string,
-  options?: any,
-  callback?: (el: any) => void
-) {
-  const el = parent.ownerDocument.createElement(tag);
+function applyObsidianElementOptions(el: HTMLElement, options?: any) {
   if (typeof options === 'string') {
     el.className = options;
   } else if (options) {
@@ -34,7 +28,24 @@ function createChild(
       if (!['cls', 'text', 'attr'].includes(key)) el.setAttribute(key, String(value));
     });
   }
+}
+
+function createChild(
+  parent: HTMLElement,
+  tag: string,
+  options?: any,
+  callback?: (el: any) => void
+) {
+  const el = parent.ownerDocument.createElement(tag);
+  applyObsidianElementOptions(el, options);
   parent.appendChild(el);
+  callback?.(el);
+  return el;
+}
+
+function createDetached(tag: string, options?: any, callback?: (el: any) => void) {
+  const el = document.createElement(tag);
+  applyObsidianElementOptions(el, options);
   callback?.(el);
   return el;
 }
@@ -134,6 +145,21 @@ Object.defineProperty(globalThis, 'ResizeObserver', {
 Object.defineProperty(globalThis, 'IntersectionObserver', {
   configurable: true,
   value: IntersectionObserverMock,
+});
+Object.defineProperty(globalThis, 'createDiv', {
+  configurable: true,
+  value: (options?: any, callback?: (el: HTMLDivElement) => void) =>
+    createDetached('div', options, callback),
+});
+Object.defineProperty(globalThis, 'createSpan', {
+  configurable: true,
+  value: (options?: any, callback?: (el: HTMLSpanElement) => void) =>
+    createDetached('span', options, callback),
+});
+Object.defineProperty(globalThis, 'createEl', {
+  configurable: true,
+  value: (tag: string, options?: any, callback?: (el: HTMLElement) => void) =>
+    createDetached(tag, options, callback),
 });
 Object.defineProperty(globalThis, 'activeWindow', { configurable: true, value: window });
 Object.defineProperty(globalThis, 'activeDocument', { configurable: true, value: document });

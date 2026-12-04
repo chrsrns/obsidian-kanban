@@ -76,6 +76,15 @@ describe('preprocessTitle generated HTML', () => {
     expect(output).toContain('has-background');
   });
 
+
+  it('consumes angle-wrapped daily-note destinations containing parentheses', () => {
+    const output = preprocess('card @[2024-01-01](<Daily%20(notes)/2024-01-01.md>)');
+
+    expect(output).toContain('internal-link');
+    expect(output).not.toContain('/2024-01-01.md&gt;)');
+    expect(output).not.toContain('/2024-01-01.md>)');
+  });
+
   it('keeps valid internal date links clickable', () => {
     const output = preprocess('card @[[2024-01-01]]');
 

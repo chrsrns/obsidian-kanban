@@ -66,7 +66,7 @@ export function preprocessTitle(stateManager: StateManager, title: string) {
     }
   );
   title = title.replace(
-    new RegExp(`(^|\\s)${escapeRegExpStr(dateTrigger)}\\[([^\\]]+)\\]\\([^)]+\\)`, 'g'),
+    new RegExp(`(^|\\s)${escapeRegExpStr(dateTrigger)}\\[([^\\]]+)\\]\\((?:<[^>]+>|[^)]+)\\)`, 'g'),
     (match, space, content) => {
       const parsed = moment(content, dateFormat);
       if (!parsed.isValid()) return match;

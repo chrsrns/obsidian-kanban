@@ -7,7 +7,7 @@ const noBreakSpace = /\u00A0/g;
 const allowedExternalSchemes = new Set(['http:', 'https:', 'mailto:']);
 
 function isAllowedExternalLinkCandidate(candidate: string): boolean {
-  if (!candidate || candidate.includes(' ')) return false;
+  if (!candidate || /\s/.test(candidate)) return false;
 
   try {
     return allowedExternalSchemes.has(new URL(candidate).protocol);

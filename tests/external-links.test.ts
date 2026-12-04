@@ -95,6 +95,9 @@ describe('external-link activation validation', () => {
     'obsidian://open?vault=x',
     'not a url',
     'https://example.com/has space',
+    '\thttps://example.com',
+    'https://example.com/a\tb',
+    'https://example.com/a\nb',
   ])('blocks disallowed or invalid candidate %s on click and auxclick', (href) => {
     const { contentEl } = createView();
     const link = appendExternalLink(contentEl, href);
