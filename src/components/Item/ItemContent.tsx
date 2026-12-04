@@ -166,8 +166,10 @@ export function Tags({
             }`}
             style={
               tagColor && {
-                '--tag-color': tagColor.color,
-                '--tag-background': tagColor.backgroundColor,
+                ...(tagColor.color && { '--tag-color': tagColor.color }),
+                ...(tagColor.backgroundColor && {
+                  '--tag-background': tagColor.backgroundColor,
+                }),
               }
             }
           >

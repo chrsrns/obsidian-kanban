@@ -6,6 +6,8 @@ import Preact from 'preact/compat';
 import { Icon } from '../components/Icon/Icon';
 import { c, generateInstanceId } from '../components/helpers';
 import { DateColor, DateColorSetting, DateColorSettingTemplate } from '../components/types';
+import { sanitizeColorConfig } from 'src/helpers/colors';
+
 import { getParentBodyElement } from '../dnd/util/getWindow';
 import { t } from '../lang/helpers';
 import { ColorPickerInput } from './TagColorSettings';
@@ -27,6 +29,7 @@ function Item({
   getTimeFormat,
   getDateFormat,
 }: ItemProps) {
+  const displayDateColorKey = sanitizeColorConfig(dateColorKey);
   let defaultSelectorValue = 'between';
 
   if (dateColorKey.isToday) defaultSelectorValue = 'today';
@@ -151,13 +154,15 @@ function Item({
               <div className={c('item-metadata')}>
                 <span
                   style={{
-                    '--date-color': dateColorKey.color,
-                    '--date-background-color': dateColorKey.backgroundColor,
+                    ...(displayDateColorKey.color && { '--date-color': displayDateColorKey.color }),
+                    ...(displayDateColorKey.backgroundColor && {
+                      '--date-background-color': displayDateColorKey.backgroundColor,
+                    }),
                   }}
                   className={classcat([
                     c('item-metadata-date-wrapper'),
                     c('date'),
-                    { 'has-background': !!dateColorKey?.backgroundColor },
+                    { 'has-background': !!displayDateColorKey?.backgroundColor },
                   ])}
                 >
                   <span className={c('item-metadata-date is-button')}>

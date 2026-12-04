@@ -1,7 +1,20 @@
 import { Keymap, Menu } from 'obsidian';
 import { KanbanView } from 'src/KanbanView';
+import { t } from 'src/lang/helpers';
 
 const noBreakSpace = /\u00A0/g;
+
+const allowedExternalSchemes = new Set(['http:', 'https:', 'mailto:']);
+
+function isAllowedExternalLinkCandidate(candidate: string): boolean {
+  if (!candidate || /\s/.test(candidate)) return false;
+
+  try {
+    return allowedExternalSchemes.has(new URL(candidate).protocol);
+  } catch (e) {
+    return false;
+  }
+}
 
 interface NormalizedPath {
   root: string;
@@ -87,17 +100,26 @@ export function bindMarkdownEvents(view: KanbanView) {
     });
   });
   contentEl.on('click', 'a.external-link', (evt: MouseEvent, targetEl: HTMLElement) => {
+    if (evt.button !== 0) return;
+
+    evt.preventDefault();
     const link = parseLink(targetEl);
     if (!link) return;
 
-    evt.preventDefault();
+    if (!isAllowedExternalLinkCandidate(link.href)) return;
 
-    if (!link.href || link.href.contains(' ')) return;
-    try {
-      new URL(link.href);
-    } catch (e) {
-      return;
-    }
+    const paneType = Keymap.isModEvent(evt);
+    const clickTarget = typeof paneType === 'boolean' ? '' : paneType;
+    window.open(link.href, clickTarget);
+  });
+  contentEl.on('auxclick', 'a.external-link', (evt: MouseEvent, targetEl: HTMLElement) => {
+    if (evt.button !== 1) return;
+
+    evt.preventDefault();
+    const link = parseLink(targetEl);
+    if (!link) return;
+
+    if (!isAllowedExternalLinkCandidate(link.href)) return;
 
     const paneType = Keymap.isModEvent(evt);
     const clickTarget = typeof paneType === 'boolean' ? '' : paneType;
@@ -108,18 +130,26 @@ export function bindMarkdownEvents(view: KanbanView) {
     if (!link) return;
 
     const menu = new Menu();
-    (menu as any).addSections([
-      'title',
-      'open',
-      'selection',
-      'clipboard',
-      'action',
-      'view',
-      'info',
-      '',
-      'danger',
-    ]);
-    (app.workspace as any).handleExternalLinkContextMenu(menu, link.href);
+    if (isAllowedExternalLinkCandidate(link.href)) {
+      (menu as any).addSections([
+        'title',
+        'open',
+        'selection',
+        'clipboard',
+        'action',
+        'view',
+        'info',
+        '',
+        'danger',
+      ]);
+      (app.workspace as any).handleExternalLinkContextMenu(menu, link.href);
+    } else {
+      menu.addItem((item) => {
+        item.setTitle(t('Copy link')).onClick(() => {
+          navigator.clipboard.writeText(link.href);
+        });
+      });
+    }
     menu.showAtMouseEvent(evt);
   });
   contentEl.on('click', 'a.tag', (evt: MouseEvent, targetEl: HTMLElement) => {

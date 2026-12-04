@@ -31,8 +31,8 @@ export interface DataKey {
 
 export interface TagColor {
   tagKey: string;
-  color: string;
-  backgroundColor: string;
+  color?: string;
+  backgroundColor?: string;
 }
 
 export interface TagSort {

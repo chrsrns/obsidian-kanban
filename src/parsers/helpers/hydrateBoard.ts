@@ -4,6 +4,7 @@ import { c, escapeRegExpStr, getDateColorFn } from 'src/components/helpers';
 import { Board, DataTypes, DateColor, Item, Lane } from 'src/components/types';
 import { Path } from 'src/dnd/types';
 import { getEntityFromPath } from 'src/dnd/util/data';
+import { escapeHtml, escapeHtmlAttribute } from 'src/helpers/htmlEscape';
 import { Op } from 'src/helpers/patch';
 
 import { getSearchValue } from '../common';
@@ -25,16 +26,33 @@ export function preprocessTitle(stateManager: StateManager, title: string) {
   let date: moment.Moment;
   let dateColor: DateColor;
   const getWrapperStyles = (baseClass: string) => {
-    let wrapperStyle = '';
+    let wrapperClass = baseClass;
+    const properties: string[] = [];
+
     if (dateColor) {
+      if (dateColor.color) {
+        properties.push(`--date-color: ${dateColor.color}`);
+      }
       if (dateColor.backgroundColor) {
-        baseClass += ' has-background';
-        wrapperStyle = ` style="--date-color: ${dateColor.color}; --date-background-color: ${dateColor.backgroundColor};"`;
-      } else {
-        wrapperStyle = ` style="--date-color: ${dateColor.color};"`;
+        wrapperClass += ' has-background';
+        properties.push(`--date-background-color: ${dateColor.backgroundColor}`);
       }
     }
-    return { wrapperClass: baseClass, wrapperStyle };
+
+    return {
+      wrapperClass,
+      wrapperStyle: properties.length ? ` style="${escapeHtmlAttribute(properties.join('; '))};"` : '',
+    };
+  };
+
+  const renderLinkedDate = (space: string, content: string, parsed: moment.Moment) => {
+    const linkPath = app.metadataCache.getFirstLinkpathDest(content, stateManager.file.path);
+    const href = escapeHtmlAttribute(linkPath?.path ?? content);
+    const display = escapeHtml(parsed.format(dateDisplayFormat));
+    const isoDate = escapeHtmlAttribute(date.toISOString());
+    const { wrapperClass, wrapperStyle } = getWrapperStyles(c('preview-date-wrapper'));
+
+    return `${space}<span data-date="${isoDate}" class="${wrapperClass} ${c('date')} ${c('preview-date-link')}"${wrapperStyle}><a class="${c('preview-date')} internal-link" data-href="${href}" href="${href}" target="_blank" rel="noopener">${display}</a></span>`;
   };
 
   title = title.replace(
@@ -43,22 +61,18 @@ export function preprocessTitle(stateManager: StateManager, title: string) {
       const parsed = moment(content, dateFormat);
       if (!parsed.isValid()) return match;
       date = parsed;
-      const linkPath = app.metadataCache.getFirstLinkpathDest(content, stateManager.file.path);
       if (!dateColor) dateColor = getDateColor(parsed);
-      const { wrapperClass, wrapperStyle } = getWrapperStyles(c('preview-date-wrapper'));
-      return `${space}<span data-date="${date.toISOString()}" class="${wrapperClass} ${c('date')} ${c('preview-date-link')}"${wrapperStyle}><a class="${c('preview-date')} internal-link" data-href="${linkPath?.path ?? content}" href="${linkPath?.path ?? content}" target="_blank" rel="noopener">${parsed.format(dateDisplayFormat)}</a></span>`;
+      return renderLinkedDate(space, content, parsed);
     }
   );
   title = title.replace(
-    new RegExp(`(^|\\s)${escapeRegExpStr(dateTrigger)}\\[([^\\]]+)\\]\\([^)]+\\)`, 'g'),
+    new RegExp(`(^|\\s)${escapeRegExpStr(dateTrigger)}\\[([^\\]]+)\\]\\((?:<[^>]+>|[^)]+)\\)`, 'g'),
     (match, space, content) => {
       const parsed = moment(content, dateFormat);
       if (!parsed.isValid()) return match;
       date = parsed;
-      const linkPath = app.metadataCache.getFirstLinkpathDest(content, stateManager.file.path);
       if (!dateColor) dateColor = getDateColor(parsed);
-      const { wrapperClass, wrapperStyle } = getWrapperStyles(c('preview-date-wrapper'));
-      return `${space}<span data-date="${date.toISOString()}" class="${wrapperClass} ${c('date')} ${c('preview-date-link')}"${wrapperStyle}><a class="${c('preview-date')} internal-link" data-href="${linkPath?.path ?? content}" href="${linkPath?.path ?? content}" target="_blank" rel="noopener">${parsed.format(dateDisplayFormat)}</a></span>`;
+      return renderLinkedDate(space, content, parsed);
     }
   );
   title = title.replace(
@@ -69,7 +83,7 @@ export function preprocessTitle(stateManager: StateManager, title: string) {
       date = parsed;
       if (!dateColor) dateColor = getDateColor(parsed);
       const { wrapperClass, wrapperStyle } = getWrapperStyles(c('preview-date-wrapper'));
-      return `${space}<span data-date="${date.toISOString()}" class="${wrapperClass} ${c('date')}"${wrapperStyle}><span class="${c('preview-date')} ${c('item-metadata-date')}">${parsed.format(dateDisplayFormat)}</span></span>`;
+      return `${space}<span data-date="${escapeHtmlAttribute(date.toISOString())}" class="${wrapperClass} ${c('date')}"${wrapperStyle}><span class="${c('preview-date')} ${c('item-metadata-date')}">${escapeHtml(parsed.format(dateDisplayFormat))}</span></span>`;
     }
   );
 
@@ -89,7 +103,7 @@ export function preprocessTitle(stateManager: StateManager, title: string) {
       }
 
       const { wrapperClass, wrapperStyle } = getWrapperStyles(c('preview-time-wrapper'));
-      return `${space}<span data-date="${date.toISOString()}" class="${wrapperClass} ${c('date')}"${wrapperStyle}><span class="${c('preview-time')} ${c('item-metadata-time')}">${parsed.format(timeFormat)}</span></span>`;
+      return `${space}<span data-date="${escapeHtmlAttribute(date.toISOString())}" class="${wrapperClass} ${c('date')}"${wrapperStyle}><span class="${c('preview-time')} ${c('item-metadata-time')}">${escapeHtml(parsed.format(timeFormat))}</span></span>`;
     }
   );
 

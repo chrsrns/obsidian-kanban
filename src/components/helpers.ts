@@ -12,6 +12,8 @@ import {
   toggleTask,
 } from 'src/parsers/helpers/inlineMetadata';
 
+import { sanitizeColorConfig } from 'src/helpers/colors';
+
 import { SearchContextProps } from './context';
 import { Board, DataKey, DateColor, Item, Lane, PageData, TagColor } from './types';
 
@@ -264,7 +266,7 @@ export function getTemplatePlugins(app: App) {
 export function getTagColorFn(tagColors: TagColor[]) {
   const tagMap = (tagColors || []).reduce<Record<string, TagColor>>((total, current) => {
     if (!current.tagKey) return total;
-    total[current.tagKey] = current;
+    total[current.tagKey] = sanitizeColorConfig(current);
     return total;
   }, {});
 
@@ -282,16 +284,17 @@ export function useGetTagColorFn(stateManager: StateManager): (tag: string) => T
 export function getDateColorFn(dateColors: DateColor[]) {
   const orders = (dateColors || []).map<[moment.Moment | 'today' | 'before' | 'after', DateColor]>(
     (c) => {
-      if (c.isToday) {
-        return ['today', c];
+      const sanitized = sanitizeColorConfig(c);
+      if (sanitized.isToday) {
+        return ['today', sanitized];
       }
 
-      if (c.isBefore) {
-        return ['before', c];
+      if (sanitized.isBefore) {
+        return ['before', sanitized];
       }
 
-      if (c.isAfter) {
-        return ['after', c];
+      if (sanitized.isAfter) {
+        return ['after', sanitized];
       }
 
       const modifier = c.direction === 'after' ? 1 : -1;
@@ -299,7 +302,7 @@ export function getDateColorFn(dateColors: DateColor[]) {
 
       date.add(c.distance * modifier, c.unit);
 
-      return [date, c];
+      return [date, sanitized];
     }
   );
 

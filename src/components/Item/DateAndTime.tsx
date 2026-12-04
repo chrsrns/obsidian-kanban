@@ -116,8 +116,10 @@ export function DateAndTime({
     <span
       style={
         dateColor && {
-          '--date-color': dateColor.color,
-          '--date-background-color': dateColor.backgroundColor,
+          ...(dateColor.color && { '--date-color': dateColor.color }),
+          ...(dateColor.backgroundColor && {
+            '--date-background-color': dateColor.backgroundColor,
+          }),
         }
       }
       className={classcat([

@@ -235,6 +235,7 @@ const en = {
   'Remove time': 'Remove time',
   'Duplicate card': 'Duplicate card',
   'Split card': 'Split card',
+  'Copy link': 'Copy link',
   'Copy link to card': 'Copy link to card',
   'Insert card before': 'Insert card before',
   'Insert card after': 'Insert card after',
