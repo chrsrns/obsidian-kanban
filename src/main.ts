@@ -55,7 +55,7 @@ export default class KanbanPlugin extends Plugin {
 
   windowRegistry: Map<Window, WindowRegistry> = new Map();
 
-  _loaded: boolean = false;
+  loaded: boolean = false;
 
   isShiftPressed: boolean = false;
 
@@ -71,13 +71,14 @@ export default class KanbanPlugin extends Plugin {
     super.unload();
     Promise.all(
       this.app.workspace.getLeavesOfType(kanbanViewType).map((leaf) => {
-        this.kanbanFileModes[(leaf as any).id] = 'markdown';
+        this.kanbanFileModes[(leaf as any).id || (leaf as any).file?.path] = 'markdown';
         return this.setMarkdownView(leaf);
       })
     );
   }
 
   onunload() {
+    this.loaded = false;
     this.MarkdownEditor = null;
     this.windowRegistry.forEach((reg, win) => {
       reg.viewStateReceivers.forEach((fn) => fn([]));
@@ -470,16 +471,6 @@ export default class KanbanPlugin extends Plugin {
                     stateManager.archiveCompletedCards();
                   });
               })
-              .addItem((item) => {
-                item
-                  .setTitle(t('Archive completed cards'))
-                  .setIcon('lucide-archive')
-                  .setSection('pane')
-                  .onClick(() => {
-                    const stateManager = this.stateManagers.get(file);
-                    stateManager.archiveCompletedCards();
-                  });
-              })
               .addItem((item) =>
                 item
                   .setTitle(t('View as board'))
@@ -727,6 +718,7 @@ export default class KanbanPlugin extends Plugin {
     const self = this;
 
     this.app.workspace.onLayoutReady(() => {
+      this.loaded = true;
       this.register(
         around((app as any).commands, {
           executeCommand(next) {
@@ -781,7 +773,7 @@ export default class KanbanPlugin extends Plugin {
           return function (state: ViewState, ...rest: any[]) {
             if (
               // Don't force kanban mode during shutdown
-              self._loaded &&
+              self.loaded &&
               // If we have a markdown file
               state.type === 'markdown' &&
               state.state?.file &&
@@ -798,7 +790,7 @@ export default class KanbanPlugin extends Plugin {
                   type: kanbanViewType,
                 };
 
-                self.kanbanFileModes[state.state.file] = kanbanViewType;
+                self.kanbanFileModes[this.id || state.state.file] = kanbanViewType;
 
                 return next.apply(this, [newState, ...rest]);
               }

@@ -51,7 +51,7 @@ import { cleanupMetadataSettings, renderMetadataSettings } from './settings/Meta
 import { cleanUpTagSettings, renderTagSettings } from './settings/TagColorSettings';
 import { cleanUpTagSortSettings, renderTagSortSettings } from './settings/TagSortSettings';
 
-const numberRegEx = /^\d+(?:\.\d+)?$/;
+const numberRegEx = /^-?\d+$/;
 
 export type KanbanFormat = 'basic' | 'board' | 'table' | 'list';
 
@@ -294,7 +294,7 @@ export class SettingsManager {
         dropdown.onChange((value) => {
           this.applySettingsUpdate({
             'new-card-insertion-method': {
-              $set: value as 'prepend' | 'append',
+              $set: value as 'prepend' | 'append' | 'prepend-compact',
             },
           });
         });
@@ -1618,6 +1618,7 @@ export class KanbanSettingsTab extends PluginSettingTab {
   display() {
     const { containerEl } = this;
 
+    this.settingsManager.cleanUp();
     containerEl.empty();
     containerEl.addClass(c('board-settings-modal'));
 
